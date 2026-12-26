@@ -41,7 +41,7 @@ create_backup() {
     parent_dir="$(dirname "$source")"
     timestamp="$(date +%Y%m%d-%H%M%S)" || return 1
 
-    if ! mkdr -p "$dest"; then
+    if ! mkdir -p "$dest"; then
          printf 'Error: cannot create destination: %s\n' "$dest" >&2
          return 1
     fi
@@ -49,7 +49,7 @@ create_backup() {
     archive="${folder_name}-${timestamp}.tar.gz"
     archive_path="${dest%/}/${archive}"
 
-    if ! tar czf "$archive_path" -c "$parent_dir" "$folder_name"; then
+    if ! tar czf "$archive_path" -C "$parent_dir" "$folder_name"; then
         printf 'Error: backup creation failed: %s\n' "$archive" >&2
         rm -f -- "$archive_path"
         return 1
