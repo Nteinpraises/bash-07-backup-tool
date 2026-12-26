@@ -27,9 +27,46 @@ die() {
 
 }
 
+rotate_backups() {
+    local folder_name="$1"
+    local dest="$2"
+    local keep="$3"
+    local LC_ALL=C
+    local archive
+    local -a archives=()
+    local total
+    local to_remove
+    local i
+
+    for archive in "$dest/$folder_name"-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9].tar.gz; do
+        if [[ -f "$archive" && ! -L "$archive" ]]; then
+            archives+=("$archive")
+        fi
+    done
+
+    total="${#archives[@]}"
+
+    if (( ${#keep} > ${#total} )); then
+        return 0
+    fi
+
+    if (( total <= keep )); then
+        return 0
+    fi
+
+    to_remove=$((total - keep))
+
+    for ((i=0; i<to_remove; i++)); do
+        rm -- "${archives[i]}" || return 1
+    done
+
+    return 0
+}
+
 create_backup() {
     local source="$1"
     local dest="$2"
+    local keep="$3"
     local folder_name
     local parent_dir
     local timestamp
@@ -52,6 +89,11 @@ create_backup() {
     if ! tar czf "$archive_path" -C "$parent_dir" "$folder_name"; then
         printf 'Error: backup creation failed: %s\n' "$archive" >&2
         rm -f -- "$archive_path"
+        return 1
+    fi
+
+    if ! rotate_backups "$folder_name" "$dest" "$keep"; then
+        printf 'Error: backup rotation failed\n' >&2
         return 1
     fi
 
@@ -97,7 +139,7 @@ main() {
     # printf 'DEST=%s\n' "$DEST"
     # printf 'KEEP=%s\n' "$KEEP"
 
-    if ! create_backup "$SOURCE" "$DEST"; then
+    if ! create_backup "$SOURCE" "$DEST" "$KEEP"; then
     die "Backup failed" 1
     fi
 
