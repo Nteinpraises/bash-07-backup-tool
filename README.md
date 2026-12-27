@@ -1,42 +1,74 @@
-# Backup Script
+# Bash Day 7: Backup Tool
 
-This Bash script creates compressed, timestamped backups of directories and automatically removes older backups based on a retention limit.
+A Bash script that creates compressed, timestamped backups
+of directories and automatically removes older backups.
 
-## Problem
+## Features
 
-Files can be lost because of hardware failure, accidental deletion, or other unexpected problems. This script provides a simple way to back up important project folders and keep older backups under control.
+- Creates compressed `.tar.gz` backups.
+- Automatically creates the backup destination.
+- Supports custom backup destinations.
+- Keeps only the newest backups of the selected folder.
+- Validates user input and handles errors.
 
-## Project Goals
+## Options
 
-- Create compressed backups of directories.
-- Add a timestamp to each backup filename.
-- Allow users to choose where backups are stored.
-- Allow users to choose how many backups to keep.
+| Option | Description | Default |
+|--------|-------------|---------|
 
-## Tech Stack
+| `-d DEST` | Backup destination directory | `~/backups` |
+| `-k KEEP` | Number of backups to keep | `5` |
+| `-h` | Display help and exit | None |
+| `SOURCE` | Directory to back up | Required |
 
-- Language: Bash
-- Archiving: tar and gzip
-- Tools: Git, GitHub
+## Examples
+
+Create a backup using the default destination:
+
+```bash
+./backup.sh ~/rebase
+```
+
+Use a custom destination and keep only three backups:
+
+```bash
+./backup.sh -d ~/my-backups -k 3 ~/rebase
+```
+
+Display the help message:
+
+```bash
+./backup.sh -h
+```
+
+## Backup Rotation
+
+After each successful backup, the script removes the
+oldest matching backups and keeps only the newest
+number specified by `KEEP`.
+
+By default, five backups are retained.
+
+Backups belonging to differently named folders,
+such as `rebase-old`, are not removed when rotating
+backups for `rebase`.
+
+Use separate destinations for source directories
+that share the same folder name. Keep the destination
+outside the source directory and allow at least one
+second between backups of the same folder.
 
 ## Testing
 
-Use `tar -tzf` to inspect the contents of a generated archive.
+Check the script syntax:
 
-The script uses these exit codes:
+```bash
+bash -n backup.sh
+```
 
- `0`: Success.
- `1`: Backup operation failed.
- `2`: Invalid usage or input.
-
-## Challenges Faced
-
-One of the main challenges is automatically rotating old backups and validating user input correctly.
-
-## What I am Learned
-
-Through this project, I am learning how to use functions, handle errors, create compressed archives, and manage files safely.
+Inspect an archive using `tar -tzf`, followed by the
+path to the generated archive.
 
 ## Author
 
-Ntein Praises
+Ntein Praises Ankinimbom
