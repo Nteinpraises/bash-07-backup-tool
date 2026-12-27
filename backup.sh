@@ -97,7 +97,7 @@ create_backup() {
         return 1
     fi
 
-    printf 'backup created successfuly: %s\n' "$archive"
+    printf 'Backup created: %s\n' "$archive_path"
 }
 main() {
     # local option="${1:-}"
@@ -109,12 +109,12 @@ main() {
     local option
     local SOURCE
 
-    while getopts ":d:k:h" option; do 
+    while getopts ":d:k:h" option; do
         case "$option" in
             d) DEST="$OPTARG" ;;
             k) KEEP="$OPTARG" ;;
             h) usage; exit 0 ;;
-            :) die "option -$OPTARG reqyuries a value" 2  ;;
+            :) die "option -$OPTARG requires a value" 2 ;;
             \?) die "unknown option: -$OPTARG" 2 ;;
         esac
     done
@@ -122,28 +122,25 @@ main() {
     shift "$((OPTIND - 1))"
 
     if [[ "$#" -ne 1 ]]; then
+        usage >&2
         die "just one SOURCE directory expected" 2
     fi
 
     SOURCE="$1"
 
-    if [[ ! -d "$SOURCE" ]]; then 
+    if [[ ! -d "$SOURCE" ]]; then
         die "SOURCE is not an existing directory: $SOURCE" 2
     fi
 
-    if [[ ! "$KEEP" =~ ^[1-9][0-9]*$ ]]; then 
+    if [[ ! "$KEEP" =~ ^[1-9][0-9]*$ ]]; then
         die "KEEP must be a positive whole number" 2
     fi
 
-    # printf 'SOURCE=%s\n' "$SOURCE"
-    # printf 'DEST=%s\n' "$DEST"
-    # printf 'KEEP=%s\n' "$KEEP"
-
     if ! create_backup "$SOURCE" "$DEST" "$KEEP"; then
-    die "Backup failed" 1
+        die "Backup failed" 1
     fi
 
-    return 0            
+    return 0
 }
 
 main "$@"
